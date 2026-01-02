@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // url      = env("DATABASE_URL")
+}
+
+// in our website we will have users, listofmovies, watchlist and many more right 
+
+model User {
+  id       String @id @default(uuid()) //we are just defining the id to make it unique
+  name     String
+  email    String @unique // here we want our gmail to be unique so two people won't have the same gmail
+  password String
+
+  createdAt      DateTime        @default(now()) // we are setting the time the user wa created to be the exact time the user was created
+  movies         Movie[]         @relation("MovieCreator")
+  watchListItems WatchListItem[]
+}
+
+// creating a model for the movie 
+
+model Movie {
+  id          String   @id @default(uuid())
+  title       String
+  overview    String? //this is an optional field 
+  releaseYear Int
+  genres      String[] @default([])
+  runtime     Int?
+  postedURL   String?
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  creator        User            @relation("MovieCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+  watchlistItems WatchListItem[]
+}
+
+// now lets create model for watchlist
+
+model WatchListItem {
+  id        String          @id @default(uuid())
+  userId    String //this is the id of the user adding the movie 
+  movieId   String //this is the id of the movie added 
+  status    WatchListStatus @default(PLANNED) //Watchliststatus is an enum . we are the one that will choose it based on our choice 
+  rating    Int?
+  notes     String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @default(now())
+
+  //  relationship just the referance of how the models connect to one another 
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+}
+
+enum WatchListStatus {
+  PLANNED
+  WATCHING
+  COMPLETED
+  DROPPED
+}

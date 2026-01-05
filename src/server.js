@@ -1,14 +1,17 @@
+// server.js
+
 import express from "express";
 import { config } from "dotenv";
-import { connectDB, disconnectDB } from "./config/db.js";
+config();
+
+// import { connectDB, disconnectDB } from "./config/db.js";
 
 // Import Routes
 import movieRoute from "./routes/movieRoute.js";
 import authRoute from "./routes/authRoute.js";
 // import watchlistRoutes from "./routes/watchlistRoutes.js";
 
-config();
-connectDB();
+// connectDB();
 
 const app = express();
 
@@ -29,7 +32,7 @@ const server = app.listen(process.env.PORT || 5001, "0.0.0.0", () => {
 process.on("unhandledRejection", (err) => {
   console.error("Unhandled Rejection:", err);
   server.close(async () => {
-    await disconnectDB();
+    // await disconnectDB();
     process.exit(1);
   });
 });
@@ -37,7 +40,7 @@ process.on("unhandledRejection", (err) => {
 // Handle uncaught exceptions
 process.on("uncaughtException", async (err) => {
   console.error("Uncaught Exception:", err);
-  await disconnectDB();
+  // await disconnectDB();
   process.exit(1);
 });
 
@@ -45,7 +48,7 @@ process.on("uncaughtException", async (err) => {
 process.on("SIGTERM", async () => {
   console.log("SIGTERM received, shutting down gracefully");
   server.close(async () => {
-    await disconnectDB();
+    // await disconnectDB();
     process.exit(0);
   });
 });
